@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: source_pyload
+    tables:
+      - name: transactions
+        identifier: transactions
+      - name: categories
+        identifier: categories
+      - name: accounts
+        identifier: accounts
+      - name: budgets
+        identifier: budgets
+      - name: goals
+        identifier: goals
+      - name: transactions
+        identifier: transactions
+      - name: transactions
+        identifier: transactions  

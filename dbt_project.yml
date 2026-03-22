@@ -1,0 +1,60 @@
+name: vortex
+version: 1.0.0
+
+profile: vortex
+
+model-paths: ["dbt/models"]
+test-paths: ["dbt/tests"]
+seed-paths: ["dbt/seeds"]
+macro-paths: ["dbt/macros"]
+snapshot-paths: ["dbt/snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+models:
+
+  elementary:
+    +schema: elementary 
+
+  vortex:
+    staging:
+      +schema: staging
+      +materialized: table
+
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+
+    core:
+      +schema: core
+      +materialized: table  
+
+    marts:
+      +schema: marts
+      +materialized: table
+
+    utils:
+      +schema: utils
+      +materialized: table
+
+seeds:
+  vortex:
+    +schema: source_dbt
+    +materialized: table
+
+snapshots:
+  vortex:
+    +schema: core
+
+data_tests:
+  +schema: tests
+  +materialized: table
+    
+  
+
+vars:
+  elementary:
+    edr_schema: elementary
+    days_back: 7

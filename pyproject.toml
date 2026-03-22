@@ -1,0 +1,113 @@
+
+[project]
+name = "fin_dbt"
+dynamic = ["version"]
+description = "Data engineering pipeline project"
+readme = "README.md"
+authors = [
+    { name = "miroslawsteblik", email = "miroslawsteblik@gmail.com" },
+]
+requires-python = ">=3.12"
+
+dependencies = [
+    # Data processing
+    "polars", 
+
+    # DBT
+    "dbt-core>=1.8.0",
+    "dbt-postgres>=1.8.0",
+
+    # CLI
+    "click",
+
+    # Config
+    "pydantic",
+    "pydantic-settings",
+    "python-dotenv",
+
+    # Utils
+    "rich",
+    "structlog",
+    "pyyaml",
+
+    # DB
+    "sqlalchemy",
+    "psycopg2-binary",
+
+]
+
+[dependency-groups]
+dev = [
+    # Testing
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    
+    # Linting
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "pre-commit>=3.0.0",
+    "bandit>=1.7.0",
+
+
+    # Profiling
+    "pyinstrument>=4.1.0",
+]
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+
+[project.scripts]
+fin-dbt = "fin_dbt.main:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fin_dbt"]
+
+[tool.hatch.version]
+source = "vcs"               # reads from git tags
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/fin_dbt/_version.py"   # auto-generated, 
+
+
+[tool.bandit]
+exclude = [
+    "src/fin_dbt/_version.py", 
+    "src/fin_dbt/main.py", 
+]
+
+[tool.pyrefly]
+python-interpreter-path = ".venv/bin/python"
+
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+ 
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "ANN", # flake8-annotations (type hints)
+]
+ignore = [
+    "ANN101", # missing type for self
+    "ANN102", # missing type for cls
+]
+
+exclude = [
+    "src/fin_dbt/__version__.py",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["fin_dbt"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

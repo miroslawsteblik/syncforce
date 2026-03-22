@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_pyload__transactions
+    description: "Staging models for source_pyload schema"
+    columns:
+      - name: transactions
+        data_tests:
+          - not_null
+          - unique
+      - name: categories
+        data_tests:
+          - not_null
+          - unique
+      - name: accounts
+        data_tests:
+          - not_null
+          - unique
+      - name: budgets
+        data_tests:
+          - not_null
+          - unique
+      
