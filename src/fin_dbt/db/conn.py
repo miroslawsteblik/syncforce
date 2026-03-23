@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import quote_plus
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Connection, Engine
@@ -31,10 +30,18 @@ class PostgresAuthenticator:
 
     def get_dsn(self) -> str:
         """Safely constructs the database URL with escaped credentials."""
+        from sqlalchemy.engine.url import URL
+
         pg = self.settings.postgres
-        password = quote_plus(pg.password)
-        user = quote_plus(pg.user)
-        return f"postgresql+psycopg2://{user}:{password}@{pg.host}:{pg.port}/{pg.database}"
+        url = URL.create(
+            drivername="postgresql+psycopg2",
+            username=pg.user,
+            password=pg.password.get_secret_value() if pg.password else None,
+            host=pg.host,
+            port=pg.port,
+            database=pg.database,
+        )
+        return url.render_as_string(hide_password=False)
 
 
 class PostgresConnectionManager:

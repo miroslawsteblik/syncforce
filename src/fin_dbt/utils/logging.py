@@ -41,7 +41,7 @@ def setup_logging(level: str = "INFO", format: str = "%(asctime)s - %(name)s - %
     logging.getLogger("urllib3").setLevel(logging.WARNING)
 
 
-def get_logger(name: str) -> structlog.BoundLogger:
+def get_logger(name: str | None = None) -> structlog.BoundLogger:
     return structlog.get_logger(name)
 
 

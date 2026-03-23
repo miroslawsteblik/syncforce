@@ -1,0 +1,39 @@
+version: 1
+
+tasks:
+  - name: csv_test
+    operation: xls
+    source_dir: raw
+    output_dir: processed
+    archive_dir: archive
+    tmp_dir: tmp
+    file_pattern: "*.csv"
+    latest_file_tag: all
+    column_config:
+      id:
+        source: id
+        target: id
+        type: string
+        required: true
+      name:
+        source: name
+        target: name
+        type: string
+        required: true
+      value:
+        source: value
+        target: value
+        type: float
+        required: true
+      date:
+        source: date
+        target: date
+        type: date
+        required: true
+    table_name: source_pyload.csv_test
+    target_file: csv_test_out.csv
+    tags:
+      - test
+      - csv
+      - daily
+    

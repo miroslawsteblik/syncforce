@@ -1,8 +1,7 @@
 import os
 from enum import StrEnum
-from functools import lru_cache
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,22 +20,22 @@ class PostgresSettings(BaseModel):
     host: str
     port: int
     user: str
-    password: str = Field(default_factory=lambda: os.environ.get("PG_VORTEX_PASSWORD", ""))
+    password: SecretStr = Field(default_factory=lambda: SecretStr(os.environ.get("PG_VORTEX_PASSWORD", "")))
     database: str
 
     @property
     def dsn(self) -> str:
-        return f"postgresql://{self.user}:{self.password}@{self.host}:{self.port}/{self.database}"
+        return f"postgresql://{self.user}:{self.password.get_secret_value()}@{self.host}:{self.port}/{self.database}"
 
 
 class LoggingSettings(BaseModel):
     level: str = Field(default="INFO")
-    format: str = Field(default="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     log_file: str = Field(default="app.log")
 
 
 class PathsSettings(BaseModel):
     data_dir: str = Field(default="data")
+    base_dir: str = Field(default="data")
 
 
 class Settings(BaseSettings):
@@ -58,6 +57,6 @@ class Settings(BaseSettings):
     )
 
 
-@lru_cache(maxsize=1)
-def get_settings() -> Settings:
-    return Settings()
+# @lru_cache(maxsize=1)
+# def get_settings() -> Settings:
+#     return Settings()

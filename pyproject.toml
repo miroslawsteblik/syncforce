@@ -11,29 +11,24 @@ requires-python = ">=3.12"
 
 dependencies = [
     # Data processing
-    "polars", 
-
+    "polars",
     # DBT
     "dbt-core>=1.8.0",
     "dbt-postgres>=1.8.0",
-
     # CLI
     "click",
-
     # Config
     "pydantic",
     "pydantic-settings",
     "python-dotenv",
-
     # Utils
     "rich",
     "structlog",
     "pyyaml",
-
     # DB
     "sqlalchemy",
     "psycopg2-binary",
-
+    "adbc-driver-postgresql>=1.10.0",
 ]
 
 [dependency-groups]
