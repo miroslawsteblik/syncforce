@@ -1,10 +1,13 @@
 import logging
+from pathlib import Path
 from typing import Any
 
 import structlog
 
 
-def setup_logging(level: str = "INFO", format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s") -> None:
+def setup_logging(
+    log_dir: Path, level: str = "INFO", format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+) -> None:
     structlog.configure(
         processors=[
             structlog.stdlib.filter_by_level,

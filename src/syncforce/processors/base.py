@@ -4,9 +4,9 @@ from functools import cached_property
 
 import structlog
 
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import ProcessorResult, Stats
-from fin_dbt.utils.logging import get_logger
+from syncforce.core.context import TaskContext
+from syncforce.core.result import ProcessorResult, Stats
+from syncforce.utils.logging import get_logger
 
 
 class ProcessorError(Exception):

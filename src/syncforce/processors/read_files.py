@@ -2,10 +2,10 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import Stats
-from fin_dbt.processors.base import BaseProcessor
-from fin_dbt.processors.discover_files import CSVFile
+from syncforce.core.context import TaskContext
+from syncforce.core.result import Stats
+from syncforce.processors.base import BaseProcessor
+from syncforce.processors.discover_files import CSVFile
 
 
 @dataclass

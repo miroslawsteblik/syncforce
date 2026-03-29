@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from fin_dbt.config.loader import Operation
-from fin_dbt.db.conn import PostgresConnectionManager
-from fin_dbt.pipeline.task import Task
-from fin_dbt.processors.base import BaseProcessor, ProcessorRegistry
+from syncforce.config.loader import Operation
+from syncforce.db.conn import PostgresConnectionManager
+from syncforce.pipeline.task import Task
+from syncforce.processors.base import BaseProcessor, ProcessorRegistry
 
 
 @dataclass

@@ -105,7 +105,7 @@ Thumbs.db
 *~
 
 # Hatch
-src/fin_dbt/_version.py
+src/syncforce/_version.py
 
 # Data
 .data/

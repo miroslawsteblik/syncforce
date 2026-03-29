@@ -1,6 +1,6 @@
 
 [project]
-name = "fin_dbt"
+name = "syncforce"
 dynamic = ["version"]
 description = "Data engineering pipeline project"
 readme = "README.md"
@@ -29,6 +29,11 @@ dependencies = [
     "sqlalchemy",
     "psycopg2-binary",
     "adbc-driver-postgresql>=1.10.0",
+    # Salesforce
+    "PyJWT>=2.8.0",
+    "cryptography>=41.0.0",
+    "requests>=2.31.0",
+    "simple-salesforce>=1.12.0",
 ]
 
 [dependency-groups]
@@ -54,22 +59,22 @@ build-backend = "hatchling.build"
 
 
 [project.scripts]
-fin-dbt = "fin_dbt.main:cli"
+sync = "syncforce.main:cli"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fin_dbt"]
+packages = ["src/syncforce"]
 
 [tool.hatch.version]
 source = "vcs"               # reads from git tags
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/fin_dbt/_version.py"   # auto-generated, 
+version-file = "src/syncforce/_version.py"   # auto-generated, 
 
 
 [tool.bandit]
 exclude = [
-    "src/fin_dbt/_version.py", 
-    "src/fin_dbt/main.py", 
+    "src/syncforce/_version.py", 
+    "src/syncforce/main.py", 
 ]
 
 [tool.pyrefly]
@@ -92,16 +97,15 @@ select = [
     "ANN", # flake8-annotations (type hints)
 ]
 ignore = [
-    "ANN101", # missing type for self
-    "ANN102", # missing type for cls
+    "ANN201", "ANN204", "ANN001", "ANN002", "ANN003"
 ]
 
 exclude = [
-    "src/fin_dbt/__version__.py",
+    "src/syncforce/__version__.py",
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["fin_dbt"]
+known-first-party = ["syncforce"]
 
 [tool.ruff.format]
 quote-style = "double"

@@ -6,11 +6,13 @@ from rich.console import Console
 from rich.table import Table
 from sqlalchemy import text
 
-from fin_dbt.app.orchestrator import Orchestrator
-from fin_dbt.config.loader import Operation, get_processors_pipeline_config, get_task_config
-from fin_dbt.config.settings import Environment, Settings
-from fin_dbt.db.conn import PostgresAuthenticator, PostgresConnectionManager
-from fin_dbt.utils.logging import get_logger, setup_logging
+from syncforce.app.orchestrator import Orchestrator
+from syncforce.config.loader import Operation, get_processors_pipeline_config, get_task_config
+from syncforce.core.runtime import runtime
+from syncforce.db.conn import PostgresAuthenticator, PostgresConnectionManager
+from syncforce.salesforce.conn import SalesforceConnectionManager
+from syncforce.salesforce.factory import build_salesforce_manager
+from syncforce.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
@@ -19,27 +21,27 @@ logger = get_logger(__name__)
 @click.option("--prod", "is_prod", is_flag=True, help="Run in production mode.")
 @click.pass_context
 def cli(ctx: click.Context, is_prod: bool) -> None:
-    """CLI for fin_dbt"""
+    """CLI for syncforce"""
     ctx.ensure_object(dict)
-    env_file = ".env.prod" if is_prod else ".env"
+    # env_file = ".env.prod" if is_prod else ".env"
 
-    settings = Settings(_env_file=env_file)
-    settings.environment = Environment.PRODUCTION if is_prod else Environment.DEVELOPMENT
-    ctx.obj["settings"] = settings
-    auth = PostgresAuthenticator(settings)
-    ctx.obj["postgres_manager"] = PostgresConnectionManager(auth)
+    # settings = Settings(_env_file=env_file)
 
-    setup_logging(level=settings.logging.level)
-    logger.info("CLI started", settings=settings.model_dump())
+    # settings.environment = Environment.PRODUCTION if is_prod else Environment.DEVELOPMENT
+    runtime.bootstrap()
+
+    auth = PostgresAuthenticator(runtime.settings)
+    ctx.obj["db_conn"] = PostgresConnectionManager(auth)
+    ctx.obj["sf_conn"] = build_salesforce_manager(runtime.settings)
 
 
 @cli.command()
 @click.pass_context
-def test_connection(ctx: click.Context) -> None:
+def test_db(ctx: click.Context) -> None:
     """Test connection to database"""
-    postgres_manager: PostgresConnectionManager = ctx.obj["postgres_manager"]
+    manager: PostgresConnectionManager = ctx.obj["db_conn"]
     try:
-        with postgres_manager.connect() as conn:
+        with manager.connect() as conn:
             result = conn.execute(text("SELECT 1"))
             if result.scalar() == 1:
                 click.echo("Connection successful")
@@ -48,7 +50,34 @@ def test_connection(ctx: click.Context) -> None:
     except Exception as e:
         click.echo(f"Connection failed: {e}")
     finally:
-        postgres_manager.disconnect()
+        manager.disconnect()
+
+
+@cli.command()
+@click.pass_context
+def test_sf(ctx: click.Context) -> None:
+    """Test connection to Salesforce"""
+    manager: SalesforceConnectionManager = ctx.obj["sf_conn"]
+    try:
+        with manager.connection() as sf:
+            org_info = sf.query("SELECT Id, Name FROM Organization LIMIT 1")
+            org_record = org_info["records"][0]
+            org_name = org_record["Name"]
+
+            limits = sf.limits()
+            limit_info = limits.get("DailyApiRequests", {})
+            limit_remaining = limit_info.get("Remaining", {})
+            limit_max = limit_info.get("Max", {})
+
+            click.secho("Salesforce connection successful", fg="green")
+            click.secho("-" * 50, fg="green")
+            click.secho(f"Organization: {org_name}", fg="green")
+            click.secho(f"API Requests: {limit_remaining}/{limit_max}", fg="green")
+            click.secho(f"API version: {sf.sf_version}", fg="green")
+            click.secho(f"API instance: {sf.sf_instance}", fg="green")
+
+    except Exception as e:
+        click.echo(f"Connection failed: {e}")
 
 
 @cli.command()

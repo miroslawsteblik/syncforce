@@ -2,10 +2,10 @@ from datetime import datetime
 
 import polars as pl
 
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import Stats
-from fin_dbt.db.conn import PostgresConnectionManager
-from fin_dbt.processors.base import BaseProcessor
+from syncforce.core.context import TaskContext
+from syncforce.core.result import Stats
+from syncforce.db.conn import PostgresConnectionManager
+from syncforce.processors.base import BaseProcessor
 
 
 class InsertDB(BaseProcessor):

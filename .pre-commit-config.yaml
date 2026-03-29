@@ -1,4 +1,4 @@
-# pre-commit config for fin_dbt
+# pre-commit config for syncforce
 
 # pre-commit install
 # pre-commit autoupdate
@@ -23,7 +23,7 @@ repos:
           - -c
           - pyproject.toml
           - r
-        exclude: src/fin_dbt/__version__.py
+        exclude: src/syncforce/__version__.py
 
   # Gitleaks — catches secrets, API keys, passwords, tokens
   - repo: https://github.com/gitleaks/gitleaks

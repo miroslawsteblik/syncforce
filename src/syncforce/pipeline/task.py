@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import Status, TaskResult
-from fin_dbt.processors.base import BaseProcessor
-from fin_dbt.utils.job_context import async_job_context
-from fin_dbt.utils.logging import get_logger
+from syncforce.core.context import TaskContext
+from syncforce.core.result import Status, TaskResult
+from syncforce.processors.base import BaseProcessor
+from syncforce.utils.job_context import async_job_context
+from syncforce.utils.logging import get_logger
 
 logger = get_logger(__name__)
 

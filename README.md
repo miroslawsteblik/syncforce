@@ -1,17 +1,17 @@
-# fin-dbt
+# pgf
 
 ## Commands
 
 ### Test connection
 
-fin-dbt --prod test-connection
-fin-dbt test-connection
+pgf --prod test-connection
+pgf test-connection
 
 ### Run tasks
 
-fin-dbt --prod run --operation xls
-fin-dbt run --operation xls
+pgf --prod run --operation xls
+pgf run --operation xls
 
 ### Config files
 
-fin-dbt show-config
+pgf show-config

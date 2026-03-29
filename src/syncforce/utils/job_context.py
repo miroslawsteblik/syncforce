@@ -2,8 +2,8 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 
-from fin_dbt.core.result import Status
-from fin_dbt.utils.logging import get_logger
+from syncforce.core.result import Status
+from syncforce.utils.logging import get_logger
 
 logger = get_logger(__name__)
 

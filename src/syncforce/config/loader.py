@@ -5,7 +5,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from fin_dbt.utils.logging import get_logger
+from syncforce.utils.logging import get_logger
 
 logger = get_logger(__name__)
 

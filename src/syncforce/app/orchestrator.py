@@ -1,12 +1,12 @@
 import asyncio
 
-from fin_dbt.config.loader import Operation, ProcessorsPipelineConfig, TaskConfig
-from fin_dbt.config.settings import Settings
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import OrchestrationResult, Status, TaskResult
-from fin_dbt.db.conn import PostgresConnectionManager
-from fin_dbt.pipeline.builder import Deps, PipelineBuilder
-from fin_dbt.utils.logging import get_logger
+from syncforce.config.loader import Operation, ProcessorsPipelineConfig, TaskConfig
+from syncforce.config.settings import Settings
+from syncforce.core.context import TaskContext
+from syncforce.core.result import OrchestrationResult, Status, TaskResult
+from syncforce.db.conn import PostgresConnectionManager
+from syncforce.pipeline.builder import Deps, PipelineBuilder
+from syncforce.utils.logging import get_logger
 
 
 class Orchestrator:

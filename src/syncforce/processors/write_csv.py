@@ -1,8 +1,8 @@
 import asyncio
 
-from fin_dbt.core.context import TaskContext
-from fin_dbt.core.result import Stats
-from fin_dbt.processors.base import BaseProcessor
+from syncforce.core.context import TaskContext
+from syncforce.core.result import Stats
+from syncforce.processors.base import BaseProcessor
 
 
 class WriteCSV(BaseProcessor):

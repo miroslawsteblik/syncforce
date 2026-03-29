@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from fin_dbt.config.loader import Operation
+    from syncforce.config.loader import Operation
 
 
 class Status(StrEnum):
