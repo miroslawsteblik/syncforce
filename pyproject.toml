@@ -59,7 +59,7 @@ build-backend = "hatchling.build"
 
 
 [project.scripts]
-sync = "syncforce.main:cli"
+syncf = "syncforce.main:cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/syncforce"]
