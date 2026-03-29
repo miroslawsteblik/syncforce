@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
-from ..config.loader import Operation, TaskConfig
+from ..config.loader import Source, TaskConfig
 from ..config.settings import Settings
 from .paths import AppPaths, TaskPaths
 
@@ -16,12 +16,14 @@ if TYPE_CHECKING:
 @dataclass(slots=True)
 class TaskContext:
     config: TaskConfig
-    operation: Operation
+    source: Source
     settings: Settings
+    app_paths: AppPaths
     _paths: TaskPaths | None = None
     data: pl.DataFrame | None = None
     _target_file: str | None = None
     csv_sources: list[CSVFile] | None = None
+    query: str | None = None
 
     errors: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
@@ -29,8 +31,7 @@ class TaskContext:
     @property
     def paths(self) -> TaskPaths:
         if self._paths is None:
-            paths = AppPaths(settings=self.settings)
-            self._paths = paths.task_paths(config=self.config, create=True)
+            self._paths = self.app_paths.task_paths(task_config=self.config)
         return self._paths
 
     @property
@@ -43,8 +44,8 @@ class TaskContext:
 
     @property
     def target_file(self) -> str | None:
-        if self.config.target_file is None:
-            return self.config.target_file if self.config.target_file else None
+        if self.config.target_file is not None:
+            return self.config.target_file
         return self._target_file
 
     @target_file.setter

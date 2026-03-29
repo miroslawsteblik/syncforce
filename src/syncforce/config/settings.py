@@ -26,10 +26,12 @@ class PostgresSettings(BaseModel):
     user: str
     password: SecretStr = Field(default_factory=lambda: SecretStr(os.environ.get("PG_VORTEX_PASSWORD", "")))
     database: str
-
-    @property
-    def dsn(self) -> str:
-        return f"postgresql://{self.user}:{self.password.get_secret_value()}@{self.host}:{self.port}/{self.database}"
+    echo: bool = Field(default=False)
+    pool_size: int = Field(5)
+    max_overflow: int = Field(10)
+    pool_timeout: int = Field(30)
+    pool_recycle: int = Field(3600)
+    sslmode: str = "require"
 
 
 class LoggingSettings(BaseModel):

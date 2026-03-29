@@ -28,15 +28,15 @@ A Python CLI application for syncing data between **Salesforce** and **PostgreSQ
 
 ## Tech Stack
 
-| Category       | Libraries                                         |
-|----------------|---------------------------------------------------|
-| Data           | Polars, ADBC Driver                               |
-| Database       | SQLAlchemy, psycopg2, PostgreSQL                  |
-| Salesforce     | simple-salesforce, PyJWT, cryptography, requests   |
-| Transforms     | dbt-core, dbt-postgres                            |
-| Config         | Pydantic, pydantic-settings, python-dotenv, PyYAML |
-| CLI / Logging  | Click, Rich, structlog                            |
-| Quality        | Ruff, mypy, Bandit, pre-commit, pytest            |
+| Category      | Libraries                                          |
+| ------------- | -------------------------------------------------- |
+| Data          | Polars, ADBC Driver                                |
+| Database      | SQLAlchemy, psycopg2, PostgreSQL                   |
+| Salesforce    | simple-salesforce, PyJWT, cryptography, requests   |
+| Transforms    | dbt-core, dbt-postgres                             |
+| Config        | Pydantic, pydantic-settings, python-dotenv, PyYAML |
+| CLI / Logging | Click, Rich, structlog                             |
+| Quality       | Ruff, mypy, Bandit, pre-commit, pytest             |
 
 ## Installation
 
@@ -87,10 +87,11 @@ version: 1
 
 tasks:
   - name: csv_test
-    operation: xls
+    source: xls
+    destination: database
     source_dir: raw
     output_dir: processed
-    file_pattern: "*.csv"
+    file_pattern: '*.csv'
     table_name: source_pyload.csv_test
     column_config:
       id:
@@ -108,8 +109,8 @@ Chain processors into ordered pipelines per operation type:
 ```yaml
 version: 1
 
-pipelines:
-  - operation: xls
+extractors:
+  - source: xls
     processors:
       - discover_csv_files
       - read_csv
@@ -131,8 +132,7 @@ syncf show-config
 syncf show-config --include-disabled --tags daily
 
 # Run pipeline tasks
-syncf run --operation xls
-syncf run --operation xls --name csv_test --tags daily
+syncf run --source salesforce --destination database
 ```
 
 ## dbt

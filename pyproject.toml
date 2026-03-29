@@ -41,7 +41,7 @@ dev = [
     # Testing
     "pytest>=8.0.0",
     "pytest-cov>=4.0.0",
-    
+
     # Linting
     "ruff>=0.1.0",
     "mypy>=1.0.0",
@@ -68,13 +68,13 @@ packages = ["src/syncforce"]
 source = "vcs"               # reads from git tags
 
 [tool.hatch.build.hooks.vcs]
-version-file = "src/syncforce/_version.py"   # auto-generated, 
+version-file = "src/syncforce/_version.py"   # auto-generated,
 
 
 [tool.bandit]
 exclude = [
-    "src/syncforce/_version.py", 
-    "src/syncforce/main.py", 
+    "src/syncforce/_version.py",
+    "src/syncforce/main.py",
 ]
 
 [tool.pyrefly]
@@ -84,7 +84,7 @@ python-interpreter-path = ".venv/bin/python"
 [tool.ruff]
 line-length = 120
 target-version = "py313"
- 
+
 [tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors

@@ -1,39 +1,57 @@
 version: 1
 
 tasks:
-  - name: csv_test
-    operation: xls
-    source_dir: raw
-    output_dir: processed
-    archive_dir: archive
-    tmp_dir: tmp
-    file_pattern: "*.csv"
-    latest_file_tag: all
-    column_config:
-      id:
-        source: id
-        target: id
-        type: string
-        required: true
-      name:
-        source: name
-        target: name
-        type: string
-        required: true
-      value:
-        source: value
-        target: value
-        type: float
-        required: true
-      date:
-        source: date
-        target: date
-        type: date
-        required: true
-    table_name: source_pyload.csv_test
-    target_file: csv_test_out.csv
+  - name: contact_extract_daily
+    source: salesforce
+    destination: database
+    sf_object: Contact
+    use_bulk_api: true
+    # column_config:
+    #   id:
+    #     source: id
+    #     target: id
+    #     type: string
+    #     required: true
+    #   name:
+    #     source: name
+    #     target: name
+    #     type: string
+    #     required: true
+    #   value:
+    #     source: value
+    #     target: value
+    #     type: float
+    #     required: true
+    #   date:
+    #     source: date
+    #     target: date
+    #     type: date
+    #     required: true
+    table_name: source_pyload.raw_contact
+    target_file: contact_extract_daily.csv
     tags:
       - test
       - csv
       - daily
-    
+
+  - name: contacts_xls_to_sf
+    source: xls
+    destination: salesforce
+    sf_object: Contact
+    source_dir: raw
+    file_pattern: 'contacts_*.csv'
+    latest_file_tag: today
+    write_mode: upsert
+    upsert_key: External_Id__c
+    batch_size: 200
+    tags: [daily, file, contacts]
+
+  - name: enriched_to_sf
+    source: database
+    destination: salesforce
+    sf_object: Contact
+    db_query: 'SELECT sf_id, risk_score FROM mart.enriched_contacts WHERE updated_at > :watermark'
+    write_mode: upsert
+    upsert_key: sf_id
+    batch_size: 200
+    tags: [daily, enrichment]

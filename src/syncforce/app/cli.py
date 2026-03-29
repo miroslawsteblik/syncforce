@@ -7,9 +7,15 @@ from rich.table import Table
 from sqlalchemy import text
 
 from syncforce.app.orchestrator import Orchestrator
-from syncforce.config.loader import Operation, get_processors_pipeline_config, get_task_config
+from syncforce.config.loader import (
+    Destination,
+    Source,
+    TaskConfig,
+    get_pipeline_config,
+    get_task_config,
+)
 from syncforce.core.runtime import runtime
-from syncforce.db.conn import PostgresAuthenticator, PostgresConnectionManager
+from syncforce.db.conn import PostgresConnectionManager
 from syncforce.salesforce.conn import SalesforceConnectionManager
 from syncforce.salesforce.factory import build_salesforce_manager
 from syncforce.utils.logging import get_logger
@@ -18,20 +24,14 @@ logger = get_logger(__name__)
 
 
 @click.group()
-@click.option("--prod", "is_prod", is_flag=True, help="Run in production mode.")
 @click.pass_context
-def cli(ctx: click.Context, is_prod: bool) -> None:
+def cli(ctx: click.Context) -> None:
     """CLI for syncforce"""
     ctx.ensure_object(dict)
-    # env_file = ".env.prod" if is_prod else ".env"
 
-    # settings = Settings(_env_file=env_file)
-
-    # settings.environment = Environment.PRODUCTION if is_prod else Environment.DEVELOPMENT
     runtime.bootstrap()
 
-    auth = PostgresAuthenticator(runtime.settings)
-    ctx.obj["db_conn"] = PostgresConnectionManager(auth)
+    ctx.obj["db_conn"] = PostgresConnectionManager(runtime.settings)
     ctx.obj["sf_conn"] = build_salesforce_manager(runtime.settings)
 
 
@@ -49,8 +49,6 @@ def test_db(ctx: click.Context) -> None:
                 click.echo("Connection failed")
     except Exception as e:
         click.echo(f"Connection failed: {e}")
-    finally:
-        manager.disconnect()
 
 
 @cli.command()
@@ -81,7 +79,12 @@ def test_sf(ctx: click.Context) -> None:
 
 
 @cli.command()
-@click.option("--include-disabled", "include_disabled", is_flag=True, help="Include disabled tasks.")
+@click.option(
+    "--include-disabled",
+    "include_disabled",
+    is_flag=True,
+    help="Include disabled tasks.",
+)
 @click.option("--tags", "tags", multiple=True, help="Filter by tags.")
 @click.pass_context
 def show_config(ctx: click.Context, include_disabled: bool = False, tags: tuple[str, ...] = ()) -> None:
@@ -107,15 +110,13 @@ def show_config(ctx: click.Context, include_disabled: bool = False, tags: tuple[
 
     table.add_column("#", style="dim", width=5)
     table.add_column("Name", style="dim", width=20)
-    table.add_column("Operation", style="dim", width=20)
+    table.add_column("Source", style="dim", width=20)
+    table.add_column("Destination", style="dim", width=20)
     table.add_column("Source Dir", style="dim", width=20)
     table.add_column("Output Dir", style="dim", width=20)
-    table.add_column("Archive Dir", style="dim", width=20)
-    table.add_column("Tmp Dir", style="dim", width=20)
     table.add_column("File Pattern", style="dim", width=20)
     table.add_column("Latest File Tag", style="dim", width=20)
     table.add_column("Table Name", style="dim", width=20)
-    table.add_column("Target File Name", style="dim", width=20)
     table.add_column("Enabled", style="dim", width=20)
     table.add_column("Tags", style="dim", width=20)
 
@@ -123,15 +124,13 @@ def show_config(ctx: click.Context, include_disabled: bool = False, tags: tuple[
         table.add_row(
             str(count),
             task.name,
-            task.operation,
+            task.source,
+            task.destination,
             str(task.source_dir),
             str(task.output_dir),
-            str(task.archive_dir),
-            str(task.tmp_dir),
             str(task.file_pattern),
             str(task.latest_file_tag),
             task.table_name,
-            task.target_file,
             str(task.enabled),
             ", ".join(task.tags) if task.tags else "",
         )
@@ -142,42 +141,59 @@ def show_config(ctx: click.Context, include_disabled: bool = False, tags: tuple[
 
 @cli.command()
 @click.option("--name", "name", type=str, help="Task name.")
-@click.option("--operation", "-op", type=str, required=True, help="Operation.")
-@click.option("--include-disabled", "include_disabled", is_flag=True, help="Include disabled tasks.")
+@click.option("--source", "-src", type=click.Choice([o.value for o in Source]))
+@click.option("--destination", "-dst", type=click.Choice([d.value for d in Destination]))
+@click.option(
+    "--include-disabled",
+    "include_disabled",
+    is_flag=True,
+    help="Include disabled tasks.",
+)
 @click.option("--tags", "tags", multiple=True, help="Filter by tags.")
 @click.pass_context
 def run(
     ctx: click.Context,
+    source: str,
+    destination: str,
     name: str | None = None,
     include_disabled: bool = False,
     tags: tuple[str, ...] = (),
-    operation: str | None = None,
 ) -> None:
     """Run tasks"""
 
-    operation = Operation(operation)
-    postgres_manager = ctx.obj["postgres_manager"]
+    source = Source(source)
+    destination = Destination(destination)
+    db_manager = ctx.obj["db_conn"]
+    sf_manager = ctx.obj["sf_conn"]
     task_configs = get_task_config()
-    pipeline_configs = get_processors_pipeline_config()
+    extractors, loaders = get_pipeline_config()
 
-    tags_set = set(tags) if tags else None
+    tags_set: set[str] | None = set(tags) if tags else None
 
-    valid_tasks = [
+    valid_tasks: list[TaskConfig] = [
         t
         for t in task_configs
-        if t.operation == operation
+        if t.source == source
         and (include_disabled or t.enabled)
         and (not tags_set or set(t.tags).intersection(tags_set))
     ]
     if name is not None and not [t for t in valid_tasks if t.name == name]:
         raise ValueError(f"Task {name} not found")
 
-    orchestrator = Orchestrator(postgres_manager, task_configs, pipeline_configs, ctx.obj["settings"])
+    orchestrator = Orchestrator(
+        db_manager=db_manager,
+        sf_manager=sf_manager,
+        configs=task_configs,
+        extractors=extractors,
+        loaders=loaders,
+        settings=runtime.settings,
+    )
 
     result = asyncio.run(
         orchestrator.run(
             name=name,
-            operation=operation,
+            source=source,
+            destination=destination,
             tags=tags_set,
             include_disabled=include_disabled,
         )

@@ -10,7 +10,7 @@ from syncforce.processors.base import BaseProcessor
 
 class InsertDB(BaseProcessor):
     name = "insert_db"
-    requires = ["conn_manager"]
+    requires = ["db_conn"]
 
     def __init__(self, conn_manager: PostgresConnectionManager) -> None:
         self.conn_manager = conn_manager

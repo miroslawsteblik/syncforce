@@ -19,6 +19,14 @@ class ProcessorError(Exception):
         return f"ProcessorError: {self.message} (processor: {self.processor_name}, task_id: {self.task_id})"
 
 
+def requires(*args: str) -> None:
+    def decorator(cls: type[BaseProcessor]) -> type[BaseProcessor]:
+        cls.requires = args
+        return cls
+
+    return decorator
+
+
 class BaseProcessor:
     name: str = ""  # each processor must have a name
 
@@ -28,6 +36,13 @@ class BaseProcessor:
             raise ValueError("Processor must have a name")
         if hasattr(cls, "name") and cls.name:
             ProcessorRegistry.register(cls.name, cls)
+
+        if not hasattr(cls, "requires"):
+            cls.requires = ()
+        else:
+            for req in cls.requires:
+                if req not in ["db_conn", "sf_conn"]:
+                    raise ValueError(f"Unknown dependency: {req}")
 
     @cached_property
     def logger(self) -> structlog.BoundLogger:

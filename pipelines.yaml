@@ -1,16 +1,36 @@
 version: 1
 
-pipelines:
-  - operation: xls
-    processors: 
-    - discover_csv_files
+extractors:
+  - source: xls
+    processors:
+    - discover_files
     - read_csv
-    - write_csv
-    - insert_db
-    
-  - operation: pdf
-    processors: 
-    - discover_pdf_files
-    - read_pdf
-    - write_pdf
-    - insert_db
+    - transform
+    - write_csv #  to tmp staging
+
+  - source: custom_xls
+    processors:
+      - discover_files
+      - read_custom_xls
+      - transform
+
+  - source: pdf
+    processors:
+      - discover_files
+      - read_pdf
+      - transform
+
+  - source: salesforce
+    processors:
+      - extract_sf
+
+  - source: database
+    processors:
+      - extract_db
+
+
+loaders:
+  - destination: database
+    processor: load_db
+  - destination: salesforce
+    processor: load_sf

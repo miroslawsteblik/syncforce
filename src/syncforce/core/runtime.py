@@ -32,7 +32,7 @@ class Runtime:
         self.paths = AppPaths.from_settings(self.settings, self.run_id)
         setup_logging(
             log_dir=self.settings.logging.logs_dir,
-            level=self.settings.logging.level,
+            log_level=self.settings.logging.level,
         )
         self._bootstrapped = True
         self.logger.info("Runtime bootstrapped", run_id=self.run_id, settings=self.settings.model_dump(mode="json"))

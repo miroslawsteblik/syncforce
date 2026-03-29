@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from syncforce.config.loader import Operation
+    from syncforce.config.loader import Source
 
 
 class Status(StrEnum):
@@ -218,7 +218,7 @@ class TaskResult(BaseResult):
 
 @dataclass(kw_only=True)
 class OrchestrationResult:
-    mode: Operation
+    mode: Source
     status: Status
     message: str | None = None
     results: list[TaskResult] = field(default_factory=list)
